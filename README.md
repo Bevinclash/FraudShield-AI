@@ -56,3 +56,10 @@ The leading features in the sampled explanation analysis included:
 - Transaction amount
 
 **Important:** PaySim is a synthetic dataset. These results demonstrate performance on the simulated test data and should not be interpreted as expected performance on real financial transactions. Fraud alerts require authorised human investigation.
+
+## System Architecture
+
+The following diagram illustrates the FraudShield AI architecture,
+from transaction input to fraud scoring and investigation reporting.
+
+![FraudShield AI Architecture](docs/architecture.png)
