@@ -63,3 +63,17 @@ The following diagram illustrates the FraudShield AI architecture,
 from transaction input to fraud scoring and investigation reporting.
 
 ![FraudShield AI Architecture](docs/architecture.png)
+
+## Application Screenshots
+
+### 1. Transaction Analysis
+![Transaction Analysis](docs/screenshots/transaction_analysis.png)
+
+### 2. Transaction History
+![Transaction History](docs/screenshots/transaction_history.png)
+
+### 3. High-Risk Alerts
+![High-Risk Alerts](docs/screenshots/high_risk_alerts.png)
+
+### 4. Investigation Report
+![Investigation Report](docs/screenshots/investigation_report.png)
