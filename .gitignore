@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+
+# Environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset files
+data/raw/*
+data/processed/*.parquet
+data/processed/*.db
+data/processed/*.sqlite
+
+# Model files and checkpoints
+models/*.joblib
+models/*.pkl
+models/*.bin
+
+# Vector database
+vectorstore/
+
+# Logs
+*.log
+
+# IDE
+.vscode/

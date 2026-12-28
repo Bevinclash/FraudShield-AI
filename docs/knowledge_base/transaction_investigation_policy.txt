@@ -1,0 +1,40 @@
+
+FRAUDSHIELD AI - TRANSACTION INVESTIGATION POLICY
+
+1. PURPOSE
+
+This document provides a structured investigation framework
+for suspicious digital financial transactions.
+
+2. HIGH-RISK TRANSFERS
+
+Transfers should be reviewed when multiple unusual indicators
+occur together, including:
+- Unusually large transaction amounts.
+- Unusual sender balance-to-transaction relationships.
+- Transaction patterns inconsistent with historical behaviour.
+- Multiple suspicious transfers within a short period.
+
+3. INVESTIGATION PROCEDURE
+
+Step 1: Review transaction amount and transaction type.
+Step 2: Review available sender and receiver account information.
+Step 3: Examine transaction history and behavioural patterns.
+Step 4: Review model prediction and SHAP explanations.
+Step 5: Collect supporting evidence.
+Step 6: Escalate suspicious cases to an authorised analyst.
+
+4. IMPORTANT SAFEGUARDS
+
+A machine learning fraud alert is not proof of criminal activity.
+SHAP explanations describe model behaviour, not causation.
+Do not automatically block or accuse customers solely based
+on a model prediction.
+
+5. INVESTIGATION OUTCOME
+
+Possible outcomes:
+- Confirmed suspicious activity.
+- Legitimate transaction.
+- Requires further investigation.
+- Insufficient evidence.

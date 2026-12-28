@@ -1,0 +1,13 @@
+{
+    "model": "FraudShield AI - Pre-transaction XGBoost",
+    "threshold": 0.91,
+    "pr_auc": 0.99683,
+    "roc_auc": 0.99999,
+    "precision": 0.9795823665893272,
+    "recall": 0.9934117647058823,
+    "f1_score": 0.9864485981308412,
+    "true_positives": 4222,
+    "true_negatives": 1244398,
+    "false_positives": 88,
+    "false_negatives": 28
+}

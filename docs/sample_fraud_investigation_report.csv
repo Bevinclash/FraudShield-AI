@@ -1,0 +1,11 @@
+Feature,Value,SHAP_Contribution,Impact
+sender_balance_ratio,1.0,1.7451274,Increases fraud score
+oldbalanceOrg,3.3707818e+06,0.482889,Increases fraud score
+type,TRANSFER,0.29328924,Increases fraud score
+amount,3.3707818e+06,0.21854056,Increases fraud score
+oldbalanceDest,0.0,0.063954405,Increases fraud score
+step,564,-0.022439027,Decreases fraud score
+log_amount,15.030656,0.021442618,Increases fraud score
+receiver_balance_zero_before,1,0.004037698,Increases fraud score
+hour_of_day,12,-0.0032916798,Decreases fraud score
+simulation_day,23,-0.003187048,Decreases fraud score
