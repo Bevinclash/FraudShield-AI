@@ -25,3 +25,34 @@ PaySim synthetic mobile money transaction dataset.
 This is an educational portfolio prototype trained on synthetic data.
 Model predictions are risk estimates, not proof of fraud.
 Human review is required before taking action.
+
+## Model Performance
+
+The final XGBoost model was evaluated using a chronological test split of the PaySim synthetic transaction dataset.
+
+| Metric | Test Result |
+|---|---:|
+| PR-AUC | 0.99683 |
+| ROC-AUC | 0.99999 |
+| Precision | 97.96% |
+| Recall | 99.34% |
+| F1-score | 98.65% |
+| Decision Threshold | 0.91 |
+
+### Test Confusion Matrix
+
+| | Predicted Legitimate | Predicted Fraud |
+|---|---:|---:|
+| Actual Legitimate | 1,244,398 | 88 |
+| Actual Fraud | 28 | 4,222 |
+
+### Model Explainability
+
+SHAP (SHapley Additive exPlanations) was used to investigate feature contributions to model predictions.
+
+The leading features in the sampled explanation analysis included:
+- Sender balance ratio
+- Transaction type
+- Transaction amount
+
+**Important:** PaySim is a synthetic dataset. These results demonstrate performance on the simulated test data and should not be interpreted as expected performance on real financial transactions. Fraud alerts require authorised human investigation.
