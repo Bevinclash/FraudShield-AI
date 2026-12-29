@@ -1,0 +1,8 @@
+
+fastapi
+uvicorn
+numpy
+pandas
+joblib
+xgboost==3.4.2
+shap==0.51.0
