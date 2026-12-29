@@ -24,6 +24,9 @@ sys.path.insert(
     str(PROJECT_ROOT / "src")
 )
 
+import streamlit as st
+import transaction_database
+
 # Store SQLite data inside the deployed project directory.
 # Hosted free filesystems may be reset when the app restarts.
 DATABASE_DIR = PROJECT_ROOT / "data" / "processed"
@@ -56,8 +59,6 @@ initialize_database()
 save_transaction = transaction_database.save_transaction
 get_transaction_history = transaction_database.get_transaction_history
 
-import transaction_database
-import streamlit as st
 import requests
 import pandas as pd
 import plotly.express as px
