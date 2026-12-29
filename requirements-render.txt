@@ -4,5 +4,5 @@ uvicorn
 numpy
 pandas
 joblib
-xgboost==3.4.2
+xgboost==3.5.0
 shap==0.51.0
