@@ -324,7 +324,7 @@ if page == "Transaction Analysis":
 
                 # Investigation API
                 response = requests.post(
-                    "http://127.0.0.1:8002/investigate",
+                    "https://fraudshield-ai-cdzr.onrender.com/investigate",
                     json=transaction,
                     timeout=120
                 )
@@ -335,7 +335,7 @@ if page == "Transaction Analysis":
 
                 # SHAP API
                 shap_response = requests.post(
-                    "http://127.0.0.1:8000/explain",
+                    "https://fraudshield-ai-cdzr.onrender.com/explain",
                     json=transaction,
                     timeout=60
                 )
