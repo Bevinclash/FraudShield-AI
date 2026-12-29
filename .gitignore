@@ -24,7 +24,6 @@ data/processed/*.db
 data/processed/*.sqlite
 
 # Model files and checkpoints
-models/*.joblib
 models/*.pkl
 models/*.bin
 

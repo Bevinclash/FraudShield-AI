@@ -8,9 +8,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
 
-MODEL_PATH = os.path.expanduser(
-    "~/FraudShield_AI/models/fraudshield_realtime_final.joblib"
-)
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+MODEL_PATH = PROJECT_ROOT / "models" / "fraudshield_realtime_final.joblib"
 
 bundle = joblib.load(MODEL_PATH)
 
@@ -173,6 +175,33 @@ def explain_transaction(transaction: Transaction):
                 "not the cause of a transaction."
             )
         }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+@app.post("/investigate")
+def investigate(transaction: Transaction):
+
+    try:
+        data = transaction.model_dump()
+
+        # Run the existing ML prediction directly
+        ml_result = predict(transaction)
+
+        return {
+            "transaction": data,
+            "ml_result": ml_result,
+            "message": (
+                "ML scoring successful. "
+                "Policy-based LangGraph integration "
+                "is not yet active in this deployed endpoint."
+            )
+        }
+
+    except HTTPException:
+        raise
 
     except Exception as error:
         raise HTTPException(
