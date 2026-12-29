@@ -329,7 +329,10 @@ if page == "Transaction Analysis":
                     timeout=120
                 )
 
-                response.raise_for_status()
+                if response.status_code != 200:
+                    st.error(f"Investigation API: {response.status_code}")
+                    st.code(response.text)
+                    st.stop()
 
                 result = response.json()
 
