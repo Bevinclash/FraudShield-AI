@@ -13,6 +13,8 @@ from reportlab.platypus import (
     TableStyle
 )
 import sys
+import os
+import sqlite3
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -22,13 +24,44 @@ sys.path.insert(
     str(PROJECT_ROOT / "src")
 )
 
-from transaction_database import save_transaction
+# Store SQLite data inside the deployed project directory.
+# Hosted free filesystems may be reset when the app restarts.
+DATABASE_DIR = PROJECT_ROOT / "data" / "processed"
+DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+transaction_database.DATABASE_PATH = DATABASE_DIR / "fraudshield_transactions.db"
+
+def initialize_database():
+    with sqlite3.connect(transaction_database.DATABASE_PATH) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS transaction_history (
+                transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT,
+                transaction_type TEXT,
+                amount REAL,
+                sender_balance REAL,
+                receiver_balance REAL,
+                simulation_step INTEGER,
+                fraud_probability REAL,
+                review_threshold REAL,
+                model_decision TEXT,
+                model_name TEXT,
+                sender_account_id TEXT,
+                receiver_account_id TEXT
+            )
+            """
+        )
+
+initialize_database()
+save_transaction = transaction_database.save_transaction
+get_transaction_history = transaction_database.get_transaction_history
+
+import transaction_database
 import streamlit as st
 import requests
 import pandas as pd
 import plotly.express as px
 import json
-from transaction_database import get_transaction_history
 
 def generate_investigation_pdf(transaction):
 
@@ -323,8 +356,13 @@ if page == "Transaction Analysis":
             with st.spinner("Running AI investigation..."):
 
                 # Investigation API
+                api_base_url = os.getenv(
+                    "FRAUDSHIELD_API_URL",
+                    "https://fraudshield-ai-cdrz.onrender.com"
+                ).rstrip("/")
+
                 response = requests.post(
-                    "https://fraudshield-ai-cdrz.onrender.com/investigate",
+                    f"{api_base_url}/investigate",
                     json=transaction,
                     timeout=120
                 )
@@ -338,7 +376,7 @@ if page == "Transaction Analysis":
 
                 # SHAP API
                 shap_response = requests.post(
-                    "https://fraudshield-ai-cdrz.onrender.com/explain",
+                    f"{api_base_url}/explain",
                     json=transaction,
                     timeout=60
                 )
@@ -354,14 +392,14 @@ if page == "Transaction Analysis":
             ml = result["ml_result"]
             
             # Save analysed transaction to SQLite
-            transaction_id = save_transaction(
-             transaction,
-             ml
-            )
-
-            st.success(
-                f"Transaction saved to history. ID: {transaction_id}"
-)
+            try:
+                transaction_id = save_transaction(transaction, ml)
+                st.success(f"Transaction saved to history. ID: {transaction_id}")
+            except Exception as db_error:
+                st.warning(
+                    "Scoring succeeded, but this transaction could not be "
+                    f"saved to history: {db_error}"
+                )
 
             probability = ml["fraud_probability"]
 
@@ -498,36 +536,30 @@ if page == "Transaction Analysis":
 
             st.subheader("Evidence Validation")
 
-            checks = result["validation_checks"]
+            checks = result.get("validation_checks")
+            validation_status = result.get("validation_status")
 
-            for check_name, passed in checks.items():
+            if isinstance(checks, dict) and validation_status:
+                for check_name, passed in checks.items():
+                    col1, col2 = st.columns([4, 1])
+                    with col1:
+                        st.write(check_name)
+                    with col2:
+                        if passed:
+                            st.success("PASSED")
+                        else:
+                            st.error("FAILED")
 
-                col1, col2 = st.columns([4, 1])
-
-                with col1:
-
-                    st.write(check_name)
-
-                with col2:
-
-                    if passed:
-
-                        st.success("PASSED")
-
-                    else:
-
-                        st.error("FAILED")
-
-            if result["validation_status"] == "PASSED":
-
-                st.success(
-                    "Overall Validation: PASSED"
-                )
-
+                if validation_status == "PASSED":
+                    st.success("Overall Validation: PASSED")
+                else:
+                    st.error("Overall Validation: FAILED")
             else:
-
-                st.error(
-                    "Overall Validation: FAILED"
+                st.info(
+                    "Evidence validation is not exposed by the currently "
+                    "deployed investigation API. ML scoring and SHAP "
+                    "explanations are available; policy validation is not "
+                    "being reported by this endpoint."
                 )
 
             # --------------------------------------------------
@@ -535,23 +567,29 @@ if page == "Transaction Analysis":
             # --------------------------------------------------
 
             st.subheader("Transaction Summary")
-
             st.json(transaction)
 
             # --------------------------------------------------
             # INVESTIGATION REPORT
             # --------------------------------------------------
 
-            st.subheader("Investigation Report")
-
-            with st.expander(
-                "View complete investigation report",
-                expanded=True
-            ):
-
-                st.text(
-                    result["investigation_report"]
+            report_text = result.get("investigation_report")
+            if not report_text:
+                report_text = (
+                    "FraudShield AI - Transaction Investigation Summary\\n\\n"
+                    f"API message: {result.get('message', 'No additional report returned.')}\\n"
+                    f"Transaction type: {transaction['type']}\\n"
+                    f"Amount: INR {transaction['amount']:,.2f}\\n"
+                    f"Fraud probability: {probability:.2%}\\n"
+                    f"Review threshold: {ml.get('threshold', 0):.2%}\\n"
+                    f"Model decision: {ml.get('decision', 'N/A')}\\n\\n"
+                    "This is a model-generated risk estimate, not proof of fraud. "
+                    "An authorised analyst must review any flagged transaction."
                 )
+
+            st.subheader("Investigation Report")
+            with st.expander("View complete investigation report", expanded=True):
+                st.text(report_text)
 
             # --------------------------------------------------
             # EXPORT INVESTIGATION
@@ -565,8 +603,8 @@ if page == "Transaction Analysis":
                 "transaction": transaction,
                 "ml_prediction": ml,
                 "shap_explanations": shap_result["explanations"],
-                "validation_status": result["validation_status"],
-                "validation_checks": result["validation_checks"],
+                "validation_status": validation_status or "NOT_AVAILABLE",
+                "validation_checks": checks if isinstance(checks, dict) else {},
                 "investigation_report": report_text
             }
 
@@ -993,17 +1031,16 @@ elif page == "High-Risk Alerts":
                 # DOWNLOAD INVESTIGATION REPORT
                 # ==========================================
 
-                    st.subheader("Download Investigation Report")
+                st.subheader("Download Investigation Report")
+                pdf_data = generate_investigation_pdf(selected.to_dict())
 
-                    pdf_data = generate_investigation_pdf(selected.to_dict())
-
-                    st.download_button(
-                     label="📄 Download Investigation Report (PDF)",
-                      data=pdf_data,
-                      file_name=f"FraudShield_Investigation_{selected['transaction_id']}.pdf",
-                      mime="application/pdf",
-                     use_container_width=True
-            )
+                st.download_button(
+                    label="📄 Download Investigation Report (PDF)",
+                    data=pdf_data,
+                    file_name=f"FraudShield_Investigation_{selected['transaction_id']}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
                 st.warning(
                     "This transaction has been flagged for authorised analyst review. "
                     "The model alert is a risk estimate, not proof of fraud. "
